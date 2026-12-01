@@ -96,20 +96,20 @@ export const IntelligentHiveHero: React.FC = () => {
           {/* Wide Geometric Cyber Headline */}
           <h1 className="font-cyber font-extrabold uppercase tracking-[0.03em] leading-[1.08] text-[30px] xs:text-[36px] sm:text-[44px] xl:text-[50px]">
             <span className="block text-white drop-shadow-[0_2px_16px_rgba(255,255,255,0.12)]">
-              BUILT WISE.
+              THINK WISE.
             </span>
             <span className="block mt-1 bg-gradient-to-r from-[#FFE8A3] via-[#FBBF24] to-[#EA580C] bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(245,158,11,0.42)]">
-              DRIVEN BY
+              BUILD SMART.
             </span>
             <span className="block bg-gradient-to-r from-[#FFE082] via-[#F59E0B] to-[#EA580C] bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(245,158,11,0.42)]">
-              INTELLIGENCE.
+              GROW BEYOND.
             </span>
           </h1>
 
           {/* Supportive Subtext */}
           <p className="text-sm sm:text-[15.5px] text-slate-400 leading-relaxed max-w-[470px]">
-            We engineer high-performance software, custom digital marketing, and immersive web
-            solutions. Made to scale, designed to impact.
+            We combine innovative technology, intelligent software solutions and creative digital
+            marketing to help businesses transform, grow and succeed in a digital-first world.
           </p>
 
           {/* Primary & Ghost Action Buttons */}
