@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Code2, Cpu, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { IntelligentHiveHero } from '../components/hive/IntelligentHiveHero';
 import { DigitalEcosystemSection } from '../components/hive/DigitalEcosystemSection';
+import { OurExpertiseSection } from '../components/home/OurExpertiseSection';
 import { BwiseBeeCharacter } from '../components/hive/BwiseBeeCharacter';
 import { HiveCornerDecorations } from '../components/layout/HiveCornerDecorations';
 import { ParallaxImage, Reveal, StaggerGroup, StaggerItem } from '../components/motion/ScrollReveal';
@@ -109,6 +110,11 @@ export const HomePage: React.FC = () => {
         <IntelligentHiveHero />
         <DigitalEcosystemSection />
       </div>
+
+      {/* =====================================================================
+          1.5 OUR EXPERTISE SECTION (TAKITRO-INSPIRED INTERACTIVE SHOWCASE)
+         ===================================================================== */}
+      <OurExpertiseSection />
 
       {/* =====================================================================
           2. AGENCY IMPACT METRICS STRIP (ORIGINAL WARM HONEY THEME)
