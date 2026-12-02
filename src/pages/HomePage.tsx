@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Code2, Cpu, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { IntelligentHiveHero } from '../components/hive/IntelligentHiveHero';
 import { OurExpertiseSection } from '../components/home/OurExpertiseSection';
+import { AgencyImpactSection } from '../components/home/AgencyImpactSection';
 import { BwiseBeeCharacter } from '../components/hive/BwiseBeeCharacter';
 import { HiveCornerDecorations } from '../components/layout/HiveCornerDecorations';
 import { ParallaxImage, Reveal, StaggerGroup, StaggerItem } from '../components/motion/ScrollReveal';
@@ -17,7 +18,7 @@ const STUDIO_SHOWCASES = [
       'Custom web applications, mobile apps, UI/UX design, QA automation & modern search engineering.',
     kpi: 'Full-Stack & Mobile',
     metricDelta: 'Scalable Modern Codebases',
-    image: '/assets/pages/industries/enterprise-saas.jpg',
+    image: '/assets/pages/home/studios/software-solutions.webp',
     icon: Code2,
     highlights: ['Web & Mobile Dev', 'UI/UX Design & QA', 'SEO, GEO & AIO'],
   },
@@ -28,7 +29,7 @@ const STUDIO_SHOWCASES = [
     tagline: 'Targeted social media advertising, active brand management & engaging content.',
     kpi: 'High-Impact Campaigns',
     metricDelta: 'Audience & Lead Growth',
-    image: '/assets/pages/portfolio/kora-botanicals.jpg',
+    image: '/assets/pages/home/studios/social-media-marketing.webp',
     icon: TrendingUp,
     highlights: ['Social Media Advertising', 'Social Media Management', 'Content Marketing'],
   },
@@ -39,7 +40,7 @@ const STUDIO_SHOWCASES = [
     tagline: 'Distinctive brand identity, custom logo design & data-driven digital analytics.',
     kpi: 'Brand & Growth Clarity',
     metricDelta: 'Creative + Data Insights',
-    image: '/assets/pages/careers/design-critique.jpg',
+    image: '/assets/pages/home/studios/digital-strategy-branding.webp',
     icon: Users,
     highlights: ['Brand Management', 'Unique Logo Design', 'Digital Analytics'],
   },
@@ -91,13 +92,6 @@ export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const [activeVisualTab, setActiveVisualTab] = useState(0);
 
-  const agencyStats = [
-    { value: '12', label: 'Specialized Beehive Studios', detail: 'Software & digital marketing unified' },
-    { value: '360°', label: 'Code, Creative & Growth', detail: 'Web, mobile, branding & social media' },
-    { value: '100%', label: 'Tailored Digital Solutions', detail: 'Built around your business goals' },
-    { value: 'Jaffna', label: 'Sri Lanka HQ & Studio', detail: 'Serving local & global clients' },
-  ];
-
   const currentTab = HIVE_VISUAL_TABS[activeVisualTab];
 
   return (
@@ -115,26 +109,9 @@ export const HomePage: React.FC = () => {
       <OurExpertiseSection />
 
       {/* =====================================================================
-          2. AGENCY IMPACT METRICS STRIP (ORIGINAL WARM HONEY THEME)
+          2. AGENCY IMPACT METRICS SECTION
          ===================================================================== */}
-      <section className="bg-gradient-to-r from-[#F9E4B7]/65 via-[#FFF8E7] to-[#F5E8D0]/75 text-stone-900 py-10 border-y border-amber-300/60">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-8">
-          <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {agencyStats.map((stat, idx) => (
-              <StaggerItem
-                key={idx}
-                className="group rounded-2xl bg-white/75 backdrop-blur-xs border border-amber-300/60 px-5 py-4 shadow-xs hover:shadow-md hover:border-amber-400 transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-0.5"
-              >
-                <p className="text-3xl sm:text-4xl font-extrabold text-amber-700 tracking-tight group-hover:scale-105 transition-transform origin-left">
-                  {stat.value}
-                </p>
-                <p className="text-sm font-bold text-stone-900 mt-1">{stat.label}</p>
-                <p className="text-xs text-stone-600 mt-0.5">{stat.detail}</p>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        </div>
-      </section>
+      <AgencyImpactSection />
 
       {/* =====================================================================
           3. INTERACTIVE 3-STUDIO VISUAL SHOWCASE (ORIGINAL WARM HONEY THEME)
