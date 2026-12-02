@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { EASE } from '../motion/ScrollReveal';
 import { soundFX } from '../../utils/soundEffects';
+import { useConsultationModal } from '../../context/ConsultationModalContext';
 
 const HiveSphereWebGL = lazy(() =>
   import('./HiveSphereWebGL').then((m) => ({ default: m.HiveSphereWebGL }))
@@ -23,15 +24,11 @@ const AMBIENT_SPARKS = [
 
 export const IntelligentHiveHero: React.FC = () => {
   const navigate = useNavigate();
+  const { openConsultationModal } = useConsultationModal();
 
-  const handleLaunchHive = () => {
+  const handleBookConsultation = () => {
     soundFX.playClickChime(659.25);
-    const el = document.getElementById('digital-ecosystem');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      navigate('/services?category=software-solutions#software-solutions');
-    }
+    openConsultationModal();
   };
 
   return (
@@ -116,10 +113,10 @@ export const IntelligentHiveHero: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3.5 pt-1">
             <button
               type="button"
-              onClick={handleLaunchHive}
+              onClick={handleBookConsultation}
               className="px-6 sm:px-7 py-3 rounded-xl bg-gradient-to-r from-[#FBBF24] via-[#F59E0B] to-[#EA580C] hover:brightness-110 text-[#090D18] font-tech font-bold text-sm shadow-[0_0_28px_rgba(245,158,11,0.48),inset_0_1px_0_rgba(255,255,255,0.4)] transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer"
             >
-              Launch the Hive
+              Book a Free Consultation
             </button>
 
             <button
