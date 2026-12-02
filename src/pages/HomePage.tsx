@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Code2, Cpu, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { IntelligentHiveHero } from '../components/hive/IntelligentHiveHero';
-import { DigitalEcosystemSection } from '../components/hive/DigitalEcosystemSection';
 import { OurExpertiseSection } from '../components/home/OurExpertiseSection';
 import { BwiseBeeCharacter } from '../components/hive/BwiseBeeCharacter';
 import { HiveCornerDecorations } from '../components/layout/HiveCornerDecorations';
@@ -104,11 +103,10 @@ export const HomePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-honeycomb-pattern relative overflow-hidden">
       {/* =====================================================================
-          1. SCOPED DARK SECTION ONLY: "THE INTELLIGENT HIVE" HERO + ECOSYSTEM
+          1. SCOPED DARK SECTION ONLY: "THE INTELLIGENT HIVE" HERO
          ===================================================================== */}
       <div data-theme="dark" className="bg-cyber-hive text-white relative overflow-hidden">
         <IntelligentHiveHero />
-        <DigitalEcosystemSection />
       </div>
 
       {/* =====================================================================
