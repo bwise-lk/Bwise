@@ -26,11 +26,19 @@ export interface SpamProtectionMeta {
   formOpenedAt?: number;
 }
 
+export type SendEmailFailureKind =
+  | 'too-fast'
+  | 'rate-limited'
+  | 'not-configured'
+  | 'dispatch-uncertain';
+
 export interface SendEmailResult {
   ok: boolean;
   error?: string;
   isRateLimited?: boolean;
   blockedSilently?: boolean;
+  failureKind?: SendEmailFailureKind;
+  retryAfterSeconds?: number;
 }
 
 const COOLDOWN_STORAGE_KEY = 'bwise_last_email_sent_at';
@@ -60,6 +68,7 @@ export const sendFormEmail = async (
     console.warn('[BWise Spam Guard] Submission faster than human threshold.');
     return {
       ok: false,
+      failureKind: 'too-fast',
       error: 'Submission was too fast. Please review your details and try again.',
     };
   }
@@ -74,6 +83,8 @@ export const sendFormEmail = async (
         return {
           ok: false,
           isRateLimited: true,
+          failureKind: 'rate-limited',
+          retryAfterSeconds: remainingSec,
           error: `Please wait ${remainingSec}s before submitting another request.`,
         };
       }
@@ -98,6 +109,7 @@ export const sendFormEmail = async (
   if (isPlaceholder(serviceId) || isPlaceholder(templateId) || isPlaceholder(publicKey)) {
     return {
       ok: false,
+      failureKind: 'not-configured',
       error:
         'EmailJS is not configured yet. Please set VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, and VITE_EMAILJS_PUBLIC_KEY in your .env file.',
     };
@@ -127,6 +139,7 @@ export const sendFormEmail = async (
 
     return {
       ok: false,
+      failureKind: 'dispatch-uncertain',
       error: errText,
     };
   }
