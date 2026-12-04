@@ -338,6 +338,9 @@ interface ClientEmailLayoutOptions {
   summaryRowsHtml: string;
   notesLabel: string;
   notesText: string;
+  followUpTitle?: string;
+  followUpDescription?: string;
+  servicesUrl?: string;
 }
 
 const wrapClientEmailLayout = ({
@@ -348,6 +351,9 @@ const wrapClientEmailLayout = ({
   summaryRowsHtml,
   notesLabel,
   notesText,
+  followUpTitle = 'Direct Follow-Up (Within 24 Hours):',
+  followUpDescription = 'We will reach out via email or phone from our Jaffna studio to schedule a convenient time.',
+  servicesUrl = 'https://bwise-two.vercel.app/services',
 }: ClientEmailLayoutOptions): string => `<!DOCTYPE html>
 <html>
 <head>
@@ -436,7 +442,7 @@ const wrapClientEmailLayout = ({
                     <span style="display:inline-block; width:24px; height:24px; line-height:24px; text-align:center; background-color:#FFF8E7; border:1px solid #F59E0B; border-radius:50%; color:#B45309; font-size:12px; font-weight:800;">2</span>
                   </td>
                   <td style="padding-bottom:12px; font-size:13px; line-height:1.55; color:#4B5563;">
-                    <strong style="color:#091426;">Direct Follow-Up (Within 24 Hours):</strong> We will reach out via email or phone from our Jaffna studio to schedule a convenient time.
+                    <strong style="color:#091426;">${followUpTitle}</strong> ${followUpDescription}
                   </td>
                 </tr>
                 <tr>
@@ -451,7 +457,7 @@ const wrapClientEmailLayout = ({
 
               <!-- CTA Button -->
               <div style="margin-top:26px; text-align:center;">
-                <a href="https://bwise-two.vercel.app/services" style="display:inline-block; padding:13px 30px; background:linear-gradient(90deg, #FBBF24, #F59E0B); background-color:#F59E0B; color:#14111B; font-size:14px; font-weight:800; text-decoration:none; border-radius:999px; box-shadow:0 6px 18px rgba(245,158,11,0.28);">
+                <a href="${servicesUrl}" style="display:inline-block; padding:13px 30px; background:linear-gradient(90deg, #FBBF24, #F59E0B); background-color:#F59E0B; color:#14111B; font-size:14px; font-weight:800; text-decoration:none; border-radius:999px; box-shadow:0 6px 18px rgba(245,158,11,0.28);">
                   Explore BWise Solutions &rarr;
                 </a>
               </div>
@@ -558,9 +564,12 @@ export const buildInquiryAutoReplyHTML = ({
     badgeText: '&#10003; Inquiry Received',
     title: 'We Have Received Your Project Inquiry',
     greetingName: safeName,
-    introText: `thank you for reaching out to BWise regarding <strong style="color:#FBBF24;">${safeCategory}</strong>. Our team is reviewing your project goals and will get back to you within 24 hours.`,
+    introText: `thank you for reaching out to BWise regarding <strong style="color:#FBBF24;">${safeCategory}</strong>. We have received your inquiry and look forward to discussing your project.`,
     summaryRowsHtml: rows,
     notesLabel: 'Your Project Details & Goals',
     notesText: safeDetails,
+    followUpTitle: 'Direct Follow-Up:',
+    followUpDescription: 'We will review your inquiry and follow up with you by email.',
+    servicesUrl: 'https://www.bwise.lk/services',
   });
 };
