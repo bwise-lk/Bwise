@@ -1,55 +1,12 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Code2, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { IntelligentHiveHero } from '../components/hive/IntelligentHiveHero';
-import { OurExpertiseSection } from '../components/home/OurExpertiseSection';
+import { CapabilityIndexSection } from '../components/home/CapabilityIndexSection';
 import { AgencyImpactSection } from '../components/home/AgencyImpactSection';
+import { OurExpertiseSection } from '../components/home/OurExpertiseSection';
 import { BwiseApproachSection } from '../components/home/BwiseApproachSection';
-import { BwiseBeeCharacter } from '../components/hive/BwiseBeeCharacter';
-import { HiveCornerDecorations } from '../components/layout/HiveCornerDecorations';
-import { ParallaxImage, Reveal, StaggerGroup, StaggerItem } from '../components/motion/ScrollReveal';
-import { assetUrl } from '../utils/assets';
-
-const STUDIO_SHOWCASES = [
-  {
-    slug: 'software-solutions',
-    badge: 'Division 01',
-    title: 'Software Solutions',
-    tagline:
-      'Custom web applications, mobile apps, UI/UX design, QA automation & modern search engineering.',
-    kpi: 'Full-Stack & Mobile',
-    metricDelta: 'Scalable Modern Codebases',
-    image: '/assets/pages/home/studios/software-solutions.webp',
-    icon: Code2,
-    highlights: ['Web & Mobile Dev', 'UI/UX Design & QA', 'SEO, GEO & AIO'],
-  },
-  {
-    slug: 'social-media-marketing',
-    badge: 'Division 02',
-    title: 'Social Media Marketing',
-    tagline: 'Targeted social media advertising, active brand management & engaging content.',
-    kpi: 'High-Impact Campaigns',
-    metricDelta: 'Audience & Lead Growth',
-    image: '/assets/pages/home/studios/social-media-marketing.webp',
-    icon: TrendingUp,
-    highlights: ['Social Media Advertising', 'Social Media Management', 'Content Marketing'],
-  },
-  {
-    slug: 'digital-strategy-ideas',
-    badge: 'Division 03',
-    title: 'Digital Strategy & Branding',
-    tagline: 'Distinctive brand identity, custom logo design & data-driven digital analytics.',
-    kpi: 'Brand & Growth Clarity',
-    metricDelta: 'Creative + Data Insights',
-    image: '/assets/pages/home/studios/digital-strategy-branding.webp',
-    icon: Users,
-    highlights: ['Brand Management', 'Unique Logo Design', 'Digital Analytics'],
-  },
-];
+import { HomeClosingSection } from '../components/home/HomeClosingSection';
 
 export const HomePage: React.FC = () => {
-  const navigate = useNavigate();
-
   return (
     <div className="min-h-screen bg-honeycomb-pattern relative overflow-hidden">
       {/* =====================================================================
@@ -60,159 +17,29 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* =====================================================================
-          1.5 OUR EXPERTISE SECTION (TAKITRO-INSPIRED INTERACTIVE SHOWCASE)
+          2. THE BWISE CAPABILITY INDEX (THE HIVE APERTURE)
          ===================================================================== */}
-      <OurExpertiseSection />
+      <CapabilityIndexSection />
 
       {/* =====================================================================
-          2. AGENCY IMPACT METRICS SECTION
+          3. THE GLOBAL IMPACT LEDGER
          ===================================================================== */}
       <AgencyImpactSection />
 
       {/* =====================================================================
-          3. INTERACTIVE 3-STUDIO VISUAL SHOWCASE (ORIGINAL WARM HONEY THEME)
+          4. THE TECHNOLOGY CURRENT
          ===================================================================== */}
-      <section className="relative overflow-hidden py-16 sm:py-20">
-        <HiveCornerDecorations />
-        <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                Connected Studio Ecosystem
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-2.5 tracking-tight">
-                Three Core Divisions. Twelve Specialist Pods.
-              </h2>
-            </div>
-            <Link
-              to="/services?category=software-solutions#software-solutions"
-              className="inline-flex items-center gap-2 text-sm font-extrabold text-amber-700 hover:text-amber-800 group"
-            >
-              Explore All 12 Studios
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </Reveal>
-
-          <StaggerGroup className="grid grid-cols-1 lg:grid-cols-3 gap-7" stagger={0.12}>
-            {STUDIO_SHOWCASES.map((studio) => {
-              const Icon = studio.icon;
-              return (
-                <StaggerItem
-                  key={studio.slug}
-                  onClick={() => navigate(`/services?category=${studio.slug}#${studio.slug}`)}
-                  className="group relative bg-white/95 rounded-3xl overflow-hidden border border-amber-200/90 hover:border-amber-400 shadow-[0_14px_35px_rgba(26,22,18,0.06)] hover:shadow-[0_24px_55px_rgba(245,158,11,0.18)] transition-[box-shadow,border-color,translate] duration-500 hover:-translate-y-1.5 cursor-pointer flex flex-col"
-                  distance={28}
-                >
-                  {/* Realistic Photography Header with Interactive Telemetry Overlay */}
-                  <div className="relative h-60 overflow-hidden bg-stone-900">
-                    <ParallaxImage
-                      src={assetUrl(studio.image)}
-                      alt={studio.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/25 to-transparent" />
-
-                    {/* Top Floating Studio Pill */}
-                    <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                      <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-stone-900 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
-                        {studio.badge}
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-amber-400/95 text-stone-950 text-[11px] font-extrabold shadow-sm">
-                        {studio.kpi}
-                      </span>
-                    </div>
-
-                    {/* Bottom Visual Overlay */}
-                    <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
-                      <div>
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-amber-300">
-                          {studio.metricDelta}
-                        </p>
-                        <h3 className="text-xl font-extrabold tracking-tight mt-0.5">
-                          {studio.title}
-                        </h3>
-                      </div>
-                      <div className="w-10 h-10 rounded-2xl bg-amber-400 text-stone-950 flex items-center justify-center shadow-md group-hover:rotate-6 group-hover:scale-110 transition-transform">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Concise Body & Interactive Sub-Studio Pills */}
-                  <div className="p-6 flex-1 flex flex-col justify-between">
-                    <p className="text-sm text-stone-600 leading-relaxed">{studio.tagline}</p>
-
-                    <div className="mt-5 pt-4 border-t border-amber-100/90 space-y-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {studio.highlights.map((chip) => (
-                          <span
-                            key={chip}
-                            className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#FFF8E7] text-stone-800 border border-amber-200/80"
-                          >
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-1">
-                        <span className="text-xs font-extrabold text-amber-700 group-hover:text-amber-800">
-                          Enter Studio Wing
-                        </span>
-                        <span className="w-8 h-8 rounded-full bg-amber-50 group-hover:bg-amber-500 text-amber-700 group-hover:text-white flex items-center justify-center transition-all">
-                          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
-        </div>
-      </section>
+      <OurExpertiseSection />
 
       {/* =====================================================================
-          4. FROM VISION TO IMPACT — THE BWISE APPROACH SECTION
+          5. FROM VISION TO IMPACT — THE BWISE APPROACH SECTION
          ===================================================================== */}
       <BwiseApproachSection />
 
       {/* =====================================================================
-          5. BOTTOM CALL TO ACTION BANNER (ORIGINAL WARM HONEY THEME)
+          6. THE BWISE CLOSING SIGNATURE — THE BWISE INVITATION
          ===================================================================== */}
-      <section className="relative bg-gradient-to-b from-[#F5E8D0] to-[#EFE0C2] py-16 px-4 sm:px-8 overflow-hidden">
-        <Reveal scale={0.97} className="max-w-[1180px] mx-auto relative z-10 text-center">
-          <p className="text-base sm:text-lg font-semibold text-stone-700 mb-4">
-            Ready to accelerate your digital growth?
-          </p>
-          <div className="relative inline-block w-full max-w-[720px] mx-auto rounded-[44px] bg-gradient-to-r from-[#F9E2AE]/90 via-[#FFF8E7]/95 to-[#F9E4B7]/90 px-6 sm:px-14 py-7 shadow-[0_20px_60px_rgba(234,141,40,0.25)] border-2 border-amber-300/80">
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
-              Let&apos;s Build Something Together
-            </h2>
-          </div>
-
-          <div className="hidden lg:block absolute right-4 -top-10 pointer-events-none">
-            <BwiseBeeCharacter className="w-56 h-56" flipHorizontal />
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="px-8 py-3.5 rounded-full bg-gradient-to-b from-[#F5A646] to-[#E08319] hover:from-[#F29A30] hover:to-[#CC720E] text-white text-sm sm:text-base font-bold shadow-lg transition hover:scale-105 cursor-pointer"
-            >
-              Return to Top Hive
-            </button>
-            <Link
-              to="/contact"
-              className="px-8 py-3.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm sm:text-base font-bold shadow-md transition"
-            >
-              Schedule a Consultation →
-            </Link>
-          </div>
-        </Reveal>
-      </section>
+      <HomeClosingSection />
     </div>
   );
 };

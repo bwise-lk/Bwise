@@ -1,26 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Pause, Play, X } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
-import { MainCategorySlug } from '../../data/servicesData';
 import { Reveal } from '../motion/ScrollReveal';
 import { assetUrl } from '../../utils/assets';
-
-interface TechLogoItem {
-  id: string;
-  name: string;
-  domain: string;
-  serviceLabel: string;
-  logoPath: string;
-  categorySlug: MainCategorySlug;
-  serviceSlug: string;
-}
+import {
+  TechnologyTrack,
+  type TechLogoItem,
+  type TooltipAnchorPayload,
+} from './TechnologyTrack';
+import {
+  useTechnologyCurrent,
+  type TechTrackHandle,
+} from './useTechnologyCurrent';
 
 /**
  * Official full-color brand logos representing BWise's real engineering, AI, QA,
  * design, analytics, and marketing stack from servicesData.ts.
  */
-const BWISE_TECH_LOGOS: TechLogoItem[] = [
+export const BWISE_TECH_LOGOS: readonly TechLogoItem[] = [
   {
     id: 'react',
     name: 'React',
@@ -185,31 +183,39 @@ const BWISE_TECH_LOGOS: TechLogoItem[] = [
   },
 ];
 
+const UPPER_ROW_LOGOS = BWISE_TECH_LOGOS.slice(0, 9);
+const LOWER_ROW_LOGOS = BWISE_TECH_LOGOS.slice(9, 18);
+
+interface FloatingTooltipState {
+  name: string;
+  x: number;
+  y: number;
+}
+
 export const OurExpertiseSection: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [userPaused, setUserPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocusedInside, setIsFocusedInside] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
+  const [draggingRows, setDraggingRows] = useState<{
+    upper: boolean;
+    lower: boolean;
+  }>({ upper: false, lower: false });
   const [selectedTouchTech, setSelectedTouchTech] = useState<TechLogoItem | null>(null);
+  const [tooltip, setTooltip] = useState<FloatingTooltipState | null>(null);
   const [isTouchOrCompact, setIsTouchOrCompact] = useState<boolean>(() =>
     typeof window !== 'undefined' && window.matchMedia
       ? window.matchMedia('(hover: none), (max-width: 767px)').matches
       : false
   );
 
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const firstSetRef = useRef<HTMLDivElement>(null);
-
-  const offsetRef = useRef(0);
-  const setWidthRef = useRef(0);
-  const pointerDownRef = useRef(false);
-  const hasCapturedPointerRef = useRef(false);
-  const dragStartXRef = useRef(0);
-  const dragStartOffsetRef = useRef(0);
-  const draggedDistanceRef = useRef(0);
-  const isVisibleRef = useRef(true);
+  const sectionRef = useRef<HTMLElement>(null);
+  const showcaseContainerRef = useRef<HTMLDivElement>(null);
+  const trackHandlesRef = useRef<Record<'upper' | 'lower', TechTrackHandle | null>>({
+    upper: null,
+    lower: null,
+  });
+  const itemElementsRef = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -218,6 +224,8 @@ export const OurExpertiseSection: React.FC = () => {
       setIsTouchOrCompact(mql.matches);
       if (!mql.matches) {
         setSelectedTouchTech(null);
+      } else {
+        setTooltip(null);
       }
     };
     sync();
@@ -225,230 +233,101 @@ export const OurExpertiseSection: React.FC = () => {
     return () => mql.removeEventListener('change', sync);
   }, []);
 
+  const isDraggingAny = draggingRows.upper || draggingRows.lower;
   const isMotionPaused = Boolean(
     prefersReducedMotion ||
       userPaused ||
       isHovered ||
       isFocusedInside ||
-      isDragging ||
+      isDraggingAny ||
       selectedTouchTech
   );
-  const isPausedRef = useRef(isMotionPaused);
-  isPausedRef.current = isMotionPaused;
 
-  useEffect(() => {
-    const firstSet = firstSetRef.current;
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    if (!firstSet || !viewport || !track) return;
+  useTechnologyCurrent({
+    sectionRef,
+    isPaused: isMotionPaused,
+    trackHandlesRef,
+  });
 
-    const measure = () => {
-      setWidthRef.current = firstSet.offsetWidth;
-    };
-    measure();
+  const registerHandle = useCallback(
+    (rowId: 'upper' | 'lower', handle: TechTrackHandle | null) => {
+      trackHandlesRef.current[rowId] = handle;
+    },
+    []
+  );
 
-    const ro = new ResizeObserver(measure);
-    ro.observe(firstSet);
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        isVisibleRef.current = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 }
-    );
-    io.observe(viewport);
-
-    let animId = 0;
-    let lastTime = performance.now();
-
-    const step = (now: number) => {
-      animId = requestAnimationFrame(step);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      if (!isVisibleRef.current || isPausedRef.current) return;
-
-      const loopWidth = setWidthRef.current;
-      if (loopWidth <= 0) return;
-
-      offsetRef.current = (offsetRef.current + 66 * dt) % loopWidth;
-      track.style.transform = `translate3d(-${offsetRef.current.toFixed(2)}px, 0, 0)`;
-    };
-
-    animId = requestAnimationFrame(step);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      ro.disconnect();
-      io.disconnect();
-    };
+  const registerItemElement = useCallback((id: string, el: HTMLElement | null) => {
+    itemElementsRef.current[id] = el;
   }, []);
 
-  const wrapOffset = (val: number) => {
-    const w = setWidthRef.current;
-    if (w <= 0) return 0;
-    return ((val % w) + w) % w;
-  };
+  const handleDragStateChange = useCallback(
+    (rowId: 'upper' | 'lower', dragging: boolean) => {
+      setDraggingRows((prev) =>
+        prev[rowId] === dragging ? prev : { ...prev, [rowId]: dragging }
+      );
+    },
+    []
+  );
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    pointerDownRef.current = true;
-    hasCapturedPointerRef.current = false;
-    dragStartXRef.current = e.clientX;
-    dragStartOffsetRef.current = offsetRef.current;
-    draggedDistanceRef.current = 0;
-  };
+  const handleSelectTouchTech = useCallback((item: TechLogoItem) => {
+    setSelectedTouchTech((cur) => (cur?.id === item.id ? null : item));
+  }, []);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerDownRef.current) return;
-    const dx = e.clientX - dragStartXRef.current;
-    draggedDistanceRef.current = Math.max(draggedDistanceRef.current, Math.abs(dx));
+  const handleClearTouchTech = useCallback(() => {
+    const prevId = selectedTouchTech?.id ?? null;
+    setSelectedTouchTech(null);
+    if (prevId) {
+      window.requestAnimationFrame(() => {
+        itemElementsRef.current[prevId]?.focus({ preventScroll: true });
+      });
+    }
+  }, [selectedTouchTech]);
 
-    // Only engage drag-capture once horizontal movement exceeds 6px so normal clicks/taps pass cleanly to child links/buttons
-    if (!hasCapturedPointerRef.current) {
-      if (draggedDistanceRef.current <= 6) return;
-      hasCapturedPointerRef.current = true;
-      setIsDragging(true);
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore if pointer already released
+  const handleTooltipChange = useCallback(
+    (payload: TooltipAnchorPayload | null) => {
+      if (!payload || !showcaseContainerRef.current) {
+        setTooltip(null);
+        return;
       }
-    }
 
-    const next = wrapOffset(dragStartOffsetRef.current - dx);
-    offsetRef.current = next;
-    if (trackRef.current) {
-      trackRef.current.style.transform = `translate3d(-${next.toFixed(2)}px, 0, 0)`;
-    }
-  };
+      const containerRect = showcaseContainerRef.current.getBoundingClientRect();
+      const anchorRect = payload.anchorEl.getBoundingClientRect();
+      const rawCenterX = anchorRect.left - containerRect.left + anchorRect.width / 2;
+      const clampedX = Math.max(
+        76,
+        Math.min(containerRect.width - 76, rawCenterX)
+      );
+      const y = anchorRect.top - containerRect.top - 10;
 
-  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerDownRef.current) return;
-    pointerDownRef.current = false;
-    if (hasCapturedPointerRef.current) {
-      hasCapturedPointerRef.current = false;
-      setIsDragging(false);
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    }
-  };
-
-  const renderLogoSet = (isDuplicate: boolean) => (
-    <div
-      ref={isDuplicate ? undefined : firstSetRef}
-      aria-hidden={isDuplicate ? 'true' : undefined}
-      className="flex items-center shrink-0 gap-5 sm:gap-9 lg:gap-12 pr-5 sm:pr-9 lg:pr-12"
-    >
-      {BWISE_TECH_LOGOS.map((item) => {
-        const href = `/services?category=${item.categorySlug}&service=${item.serviceSlug}#${item.serviceSlug}`;
-        const isTouchSelected = selectedTouchTech?.id === item.id;
-
-        const logoVisual = (
-          <>
-            {/* Modern Desktop Hover & Keyboard-Focus Floating Tooltip (never clipped) */}
-            <span
-              role="tooltip"
-              aria-hidden="true"
-              className="hidden md:inline-flex items-center gap-1.5 pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-[#1A1612] text-white text-xs font-semibold tracking-tight whitespace-nowrap shadow-[0_10px_26px_rgba(26,22,18,0.24)] ring-1 ring-amber-400/35 opacity-0 translate-y-1.5 scale-95 group-hover/logo:opacity-100 group-hover/logo:translate-y-0 group-hover/logo:scale-100 group-focus-visible/logo:opacity-100 group-focus-visible/logo:translate-y-0 group-focus-visible/logo:scale-100 transition-[opacity,transform] duration-200 ease-out"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" />
-              <span>{item.name}</span>
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-[#1A1612] border-r border-b border-amber-400/20" />
-            </span>
-
-            {/* Prominent Official Full-Color Brand Logo Container */}
-            <span
-              className={`relative flex items-center justify-center w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] md:w-[92px] md:h-[92px] rounded-2xl border transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out ${
-                isTouchSelected
-                  ? 'bg-white border-amber-400 shadow-[0_12px_28px_rgba(245,158,11,0.18)] -translate-y-1'
-                  : 'bg-white/65 border-stone-200/70 shadow-[0_2px_10px_rgba(26,22,18,0.03)] group-hover/logo:bg-white group-hover/logo:border-amber-300/90 group-hover/logo:shadow-[0_14px_30px_rgba(245,158,11,0.14)] group-hover/logo:-translate-y-1.5 group-focus-visible/logo:bg-white group-focus-visible/logo:border-amber-400 group-focus-visible/logo:-translate-y-1.5'
-              }`}
-            >
-              <img
-                src={assetUrl(item.logoPath)}
-                alt={item.name}
-                width={56}
-                height={56}
-                loading="lazy"
-                draggable={false}
-                className="w-11 h-11 sm:w-[52px] sm:h-[52px] md:w-[56px] md:h-[56px] object-contain select-none transition-transform duration-300 ease-out group-hover/logo:scale-[1.1] group-focus-visible/logo:scale-[1.1]"
-              />
-            </span>
-
-            {/* Mobile & Touch-Device Persistent Label (no hover required) */}
-            <span className="mt-2.5 text-[11.5px] font-semibold text-stone-700 text-center whitespace-nowrap md:hidden [@media(hover:none)]:block">
-              {item.name}
-            </span>
-          </>
-        );
-
-        if (isTouchOrCompact) {
-          return (
-            <button
-              key={`${isDuplicate ? 'dup-' : ''}${item.id}`}
-              type="button"
-              tabIndex={isDuplicate ? -1 : 0}
-              aria-pressed={isTouchSelected}
-              aria-label={`${item.name} — ${item.domain}`}
-              onClick={() => {
-                if (draggedDistanceRef.current > 8) return;
-                setSelectedTouchTech((cur) => (cur?.id === item.id ? null : item));
-              }}
-              className="group/logo relative flex flex-col items-center justify-center shrink-0 min-w-[84px] select-none cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-2xl"
-            >
-              {logoVisual}
-            </button>
-          );
-        }
-
-        return (
-          <Link
-            key={`${isDuplicate ? 'dup-' : ''}${item.id}`}
-            to={href}
-            tabIndex={isDuplicate ? -1 : 0}
-            draggable={false}
-            aria-label={`${item.name} — explore ${item.serviceLabel}`}
-            onClick={(e) => {
-              if (draggedDistanceRef.current > 8) {
-                e.preventDefault();
-              }
-            }}
-            className="group/logo relative flex flex-col items-center justify-center shrink-0 select-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 rounded-2xl"
-          >
-            {logoVisual}
-          </Link>
-        );
-      })}
-    </div>
+      setTooltip({
+        name: payload.item.name,
+        x: clampedX,
+        y,
+      });
+    },
+    []
   );
 
   return (
     <section
       id="our-expertise"
-      className="relative bg-[#FAF8F5] text-[#1A1612] py-14 sm:py-18 lg:py-20 border-t border-amber-200/60 overflow-x-clip"
+      ref={sectionRef}
+      aria-labelledby="our-expertise-heading"
+      className="relative bg-[#FAF8F5] text-[#292524] py-14 sm:py-20 lg:py-24 border-b border-[#DED4C4] overflow-x-clip"
     >
-      {/* Subtle warm editorial top glow bridging smoothly from dark DigitalEcosystemSection */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-36"
-        style={{
-          background:
-            'radial-gradient(ellipse 68% 100% at 50% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 72%)',
-        }}
-      />
-
       <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8">
-        {/* Centered Header + Pause/Play Control */}
+        {/* Centered Editorial Header + Shared Pause/Play Control */}
         <Reveal className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-stone-200/90 text-stone-700 text-xs font-semibold tracking-wide shadow-[0_2px_8px_rgba(26,22,18,0.04)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" aria-hidden="true" />
-            <span>Our Expertise</span>
-          </span>
+          <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#B45309]">
+            OUR EXPERTISE
+          </p>
 
-          <div className="mt-3.5 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <h2 className="font-extrabold tracking-[-0.025em] leading-[1.15] text-[#1A1612] text-[clamp(1.65rem,1.2rem+1.45vw,2.45rem)]">
+          <div className="mt-3.5 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
+            <h2
+              id="our-expertise-heading"
+              className="font-bold tracking-[-0.025em] leading-[1.12] text-[#292524] text-[clamp(1.75rem,3.2vw,3.25rem)]"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
               Technologies &amp; Platforms Behind Our Expertise
             </h2>
 
@@ -457,17 +336,21 @@ export const OurExpertiseSection: React.FC = () => {
                 type="button"
                 onClick={() => setUserPaused((p) => !p)}
                 aria-pressed={userPaused}
-                aria-label={userPaused ? 'Resume technology marquee' : 'Pause technology marquee'}
-                className="inline-flex items-center gap-1.5 min-h-[34px] px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white border border-stone-200/90 hover:border-amber-400 text-xs font-semibold text-stone-700 hover:text-stone-950 shadow-[0_2px_6px_rgba(26,22,18,0.04)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                aria-label={
+                  userPaused
+                    ? 'Resume technology marquee'
+                    : 'Pause technology marquee'
+                }
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFFCF7] border border-[#DED4C4] hover:border-[#B45309] text-xs font-semibold text-[#292524] transition-colors duration-200 motion-reduce:transition-none cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5]"
               >
                 {userPaused ? (
                   <>
-                    <Play className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                    <Play className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
                     <span>Play</span>
                   </>
                 ) : (
                   <>
-                    <Pause className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                    <Pause className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
                     <span>Pause</span>
                   </>
                 )}
@@ -476,90 +359,119 @@ export const OurExpertiseSection: React.FC = () => {
           </div>
         </Reveal>
 
-        {/* Prominent Official Brand Logos Continuous Auto-Scrolling Marquee */}
+        {/* Double-Row Counterflow Technology Current */}
         <div
-          ref={viewportRef}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="BWise technologies and platforms"
+          ref={showcaseContainerRef}
           onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
+          onMouseLeave={() => {
+            setIsHovered(false);
+            setTooltip(null);
+          }}
           onFocus={() => setIsFocusedInside(true)}
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
               setIsFocusedInside(false);
+              setTooltip(null);
             }
           }}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
-          style={{ touchAction: 'pan-y' }}
-          className={`relative mt-4 sm:mt-5 w-full ${
-            prefersReducedMotion
-              ? 'overflow-x-auto no-scrollbar'
-              : 'overflow-hidden cursor-grab active:cursor-grabbing'
-          }`}
+          className="relative mt-8 sm:mt-10 md:mt-12 pt-2 md:pt-8 space-y-4 sm:space-y-5 md:space-y-6"
         >
-          {/* Left & Right Soft Edge Dissolve Masks */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-12 sm:w-24 bg-gradient-to-r from-[#FAF8F5] via-[#FAF8F5]/85 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-12 sm:w-24 bg-gradient-to-l from-[#FAF8F5] via-[#FAF8F5]/85 to-transparent"
+          {/* Shared Clipped-Safe Desktop Floating Tooltip (non-interactive, visually identifies active tile) */}
+          {!isTouchOrCompact && tooltip && (
+            <div
+              aria-hidden="true"
+              style={{
+                left: `${tooltip.x.toFixed(1)}px`,
+                top: `${tooltip.y.toFixed(1)}px`,
+              }}
+              className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#241F1C] text-[#FAF8F5] text-xs font-semibold tracking-tight whitespace-nowrap border border-[#FFB800]/30"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FFB800] shrink-0" />
+              <span>{tooltip.name}</span>
+            </div>
+          )}
+
+          {/* Upper Row — 9 Technologies (Right to Left) */}
+          <TechnologyTrack
+            rowId="upper"
+            rowLabel="Technologies and platforms — upper row"
+            items={UPPER_ROW_LOGOS}
+            direction={1}
+            initialPhaseFraction={0}
+            reducedMotion={prefersReducedMotion}
+            isTouchOrCompact={isTouchOrCompact}
+            selectedTouchTechId={selectedTouchTech?.id ?? null}
+            isFocusedInsideSection={isFocusedInside}
+            onSelectTouchTech={handleSelectTouchTech}
+            onDragStateChange={handleDragStateChange}
+            onTooltipChange={handleTooltipChange}
+            registerHandle={registerHandle}
+            registerItemElement={registerItemElement}
           />
 
-          {/* Generous top padding (pt-14) ensures desktop hover tooltips are never clipped */}
-          <div
-            ref={trackRef}
-            className="flex items-start pt-5 md:pt-14 pb-4 will-change-transform"
-          >
-            {renderLogoSet(false)}
-            {!prefersReducedMotion && renderLogoSet(true)}
-          </div>
+          {/* Lower Row — 9 Technologies (Left to Right, Half-Pitch Phase Offset) */}
+          <TechnologyTrack
+            rowId="lower"
+            rowLabel="Technologies and platforms — lower row"
+            items={LOWER_ROW_LOGOS}
+            direction={-1}
+            initialPhaseFraction={0.5}
+            reducedMotion={prefersReducedMotion}
+            isTouchOrCompact={isTouchOrCompact}
+            selectedTouchTechId={selectedTouchTech?.id ?? null}
+            isFocusedInsideSection={isFocusedInside}
+            onSelectTouchTech={handleSelectTouchTech}
+            onDragStateChange={handleDragStateChange}
+            onTooltipChange={handleTooltipChange}
+            registerHandle={registerHandle}
+            registerItemElement={registerItemElement}
+          />
         </div>
 
-        {/* Touch & Mobile Interactive Detail Bar (appears cleanly when user taps any logo) */}
+        {/* Shared Compact Editorial Mobile & Touch Technology Detail Bar */}
         {isTouchOrCompact && (
-          <div className="mt-2 min-h-[44px] flex items-center justify-center">
+          <div className="mt-5 min-h-[48px] flex items-center justify-center">
             {selectedTouchTech ? (
-              <div className="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-white border border-amber-300/90 shadow-[0_10px_28px_rgba(245,158,11,0.14)] max-w-full">
+              <div
+                role="region"
+                aria-label={`${selectedTouchTech.name} details`}
+                className="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-[12px] bg-white border border-[#DED4C4] max-w-full"
+              >
                 <img
                   src={assetUrl(selectedTouchTech.logoPath)}
                   alt=""
+                  aria-hidden="true"
                   width={24}
                   height={24}
                   className="w-6 h-6 object-contain shrink-0"
                 />
                 <div className="text-left">
-                  <p className="text-xs font-extrabold text-stone-900 leading-tight">
+                  <p className="text-xs font-bold text-[#292524] leading-tight">
                     {selectedTouchTech.name}
                   </p>
-                  <p className="text-[11px] text-stone-600 leading-tight">
+                  <p className="text-[11px] text-[#57534E] leading-tight">
                     {selectedTouchTech.domain}
                   </p>
                 </div>
                 <Link
                   to={`/services?category=${selectedTouchTech.categorySlug}&service=${selectedTouchTech.serviceSlug}#${selectedTouchTech.serviceSlug}`}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#1A1612] hover:bg-stone-800 text-white text-[11px] font-bold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#292524] hover:bg-[#1C1917] text-[#FAF8F5] text-xs font-semibold whitespace-nowrap transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
                 >
                   <span>Explore {selectedTouchTech.serviceLabel}</span>
-                  <ArrowRight className="w-3 h-3 text-[#F59E0B]" aria-hidden="true" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#FFB800]" aria-hidden="true" />
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setSelectedTouchTech(null)}
+                  onClick={handleClearTouchTech}
                   aria-label="Clear selected technology"
-                  className="p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#57534E] hover:text-[#292524] hover:bg-[#F7F3EB] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
                 >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ) : (
-              <p className="text-[11.5px] font-medium text-stone-500 text-center">
-                Swipe horizontally or tap any logo to explore its BWise service studio.
+              <p className="text-xs font-medium text-[#57534E] text-center">
+                Swipe or tap a technology to explore its related service.
               </p>
             )}
           </div>

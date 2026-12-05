@@ -2,326 +2,235 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { EASE } from '../motion/ScrollReveal';
 
-type CountryCode = 'LK' | 'UK' | 'UAE';
-
-interface CountryItem {
-  code: CountryCode;
-  name: string;
+interface AchievementEntry {
+  readonly id: string;
+  readonly value: string;
+  readonly accessibleValue: string;
+  readonly label: string;
+  readonly supportingLine: string;
 }
 
-const COUNTRIES: readonly CountryItem[] = [
-  { code: 'LK', name: 'Sri Lanka' },
-  { code: 'UK', name: 'UK' },
-  { code: 'UAE', name: 'UAE' },
+const COUNTRIES_SERVED: readonly string[] = [
+  'Sri Lanka',
+  'United Kingdom',
+  'United Arab Emirates',
 ];
 
-const CountryFlag: React.FC<{ code: CountryCode }> = ({ code }) => {
-  switch (code) {
-    case 'LK':
-      return (
-        <svg
-          width="20"
-          height="14"
-          viewBox="0 0 20 14"
-          fill="none"
-          aria-hidden="true"
-          className="inline-block w-5 h-3.5 shrink-0 rounded-[1px] ring-1 ring-black/10"
-        >
-          <rect width="20" height="14" fill="#FFBE29" />
-          <rect x="1" y="1" width="2.6" height="12" fill="#00534E" />
-          <rect x="3.6" y="1" width="2.6" height="12" fill="#EB7400" />
-          <rect x="7.2" y="1" width="11.8" height="12" fill="#8D153A" />
-          {/* Simplified golden lion & bo-leaf corners */}
-          <rect x="8" y="1.8" width="1" height="1" fill="#FFBE29" />
-          <rect x="17.2" y="1.8" width="1" height="1" fill="#FFBE29" />
-          <rect x="8" y="11.2" width="1" height="1" fill="#FFBE29" />
-          <rect x="17.2" y="11.2" width="1" height="1" fill="#FFBE29" />
-          <path
-            d="M10.4 9.5H15.6V7.6L14.5 5.4H12.3L11.6 6.7H10.5L10.4 9.5Z"
-            fill="#FFBE29"
-          />
-          <rect x="10" y="4.5" width="0.8" height="4" fill="#FFBE29" />
-        </svg>
-      );
-    case 'UK':
-      return (
-        <svg
-          width="20"
-          height="14"
-          viewBox="0 0 20 14"
-          fill="none"
-          aria-hidden="true"
-          className="inline-block w-5 h-3.5 shrink-0 rounded-[1px] ring-1 ring-black/10"
-        >
-          <rect width="20" height="14" fill="#012169" />
-          <path d="M0 0L20 14M20 0L0 14" stroke="#FFFFFF" strokeWidth="2.8" />
-          <path d="M0 0L20 14M20 0L0 14" stroke="#C8102E" strokeWidth="1.2" />
-          <path d="M10 0V14M0 7H20" stroke="#FFFFFF" strokeWidth="4" />
-          <path d="M10 0V14M0 7H20" stroke="#C8102E" strokeWidth="2.2" />
-        </svg>
-      );
-    case 'UAE':
-      return (
-        <svg
-          width="20"
-          height="14"
-          viewBox="0 0 20 14"
-          fill="none"
-          aria-hidden="true"
-          className="inline-block w-5 h-3.5 shrink-0 rounded-[1px] ring-1 ring-black/10"
-        >
-          <rect x="5" y="0" width="15" height="4.67" fill="#009739" />
-          <rect x="5" y="4.67" width="15" height="4.67" fill="#FFFFFF" />
-          <rect x="5" y="9.33" width="15" height="4.67" fill="#111111" />
-          <rect x="0" y="0" width="5.2" height="14" fill="#EF3340" />
-        </svg>
-      );
-  }
-};
+const ACHIEVEMENT_LEDGER: readonly AchievementEntry[] = [
+  {
+    id: 'projects-delivered',
+    value: '95+',
+    accessibleValue: '95 plus',
+    label: 'Projects successfully delivered',
+    supportingLine: 'Turning ideas into digital solutions.',
+  },
+  {
+    id: 'trusted-clients',
+    value: '80+',
+    accessibleValue: '80 plus',
+    label: 'Trusted clients',
+    supportingLine: 'Building lasting relationships.',
+  },
+  {
+    id: 'complete-solutions',
+    value: '360°',
+    accessibleValue: '360-degree',
+    label: 'Complete digital solutions',
+    supportingLine: 'Technology. Creativity. Strategy.',
+  },
+];
 
-interface CountUpMetricProps {
-  target: number;
-  suffix: string;
-  active: boolean;
-  delayMs?: number;
-  reduceMotion: boolean;
-}
-
-const CountUpMetric: React.FC<CountUpMetricProps> = ({
-  target,
-  suffix,
-  active,
-  delayMs = 0,
-  reduceMotion,
-}) => {
-  // Default to the final value so the metric is always readable without JS animation
-  // and immediately settled when prefers-reduced-motion is enabled.
-  const [displayValue, setDisplayValue] = useState<number>(target);
-  const hasAnimatedRef = useRef(false);
+function useIsCompactViewport(): boolean {
+  const [isCompact, setIsCompact] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false
+  );
 
   useEffect(() => {
-    if (reduceMotion) {
-      setDisplayValue(target);
-      hasAnimatedRef.current = true;
-      return;
-    }
+    if (typeof window === 'undefined') return;
+    const media = window.matchMedia('(max-width: 767px)');
+    const handleChange = () => setIsCompact(media.matches);
+    handleChange();
+    media.addEventListener('change', handleChange);
+    return () => media.removeEventListener('change', handleChange);
+  }, []);
 
-    if (!active || hasAnimatedRef.current) return;
-    hasAnimatedRef.current = true;
-
-    let rafId = 0;
-    let startTime: number | null = null;
-    const durationMs = 1050;
-
-    setDisplayValue(0);
-
-    const timeoutId = window.setTimeout(() => {
-      const tick = (now: number) => {
-        if (startTime === null) startTime = now;
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / durationMs, 1);
-        // Smooth cubic ease-out so the final numbers settle cleanly
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setDisplayValue(Math.round(eased * target));
-
-        if (progress < 1) {
-          rafId = window.requestAnimationFrame(tick);
-        } else {
-          setDisplayValue(target);
-        }
-      };
-
-      rafId = window.requestAnimationFrame(tick);
-    }, delayMs);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [active, delayMs, reduceMotion, target]);
-
-  return (
-    <span aria-label={`${target}${suffix}`}>
-      <span aria-hidden="true">
-        {displayValue}
-        {suffix}
-      </span>
-    </span>
-  );
-};
+  return isCompact;
+}
 
 export const AgencyImpactSection: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.25 });
   const reduceMotion = Boolean(useReducedMotion());
+  const isCompact = useIsCompactViewport();
 
-  const cardMotion = (index: number) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 16 },
-          animate: isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 },
-          transition: { duration: 0.6, delay: index * 0.08, ease: EASE },
-        };
+  const introRef = useRef<HTMLDivElement>(null);
+  const reachRef = useRef<HTMLDivElement>(null);
+  const ledgerRef = useRef<HTMLDivElement>(null);
 
-  const cardBaseClasses =
-    'group relative bg-[#FFFCF7] rounded-[2px] p-7 sm:p-8 lg:p-9 text-left flex flex-col justify-start min-w-0';
+  const introInView = useInView(introRef, { once: true, amount: 0.15 });
+  const reachInView = useInView(reachRef, { once: true, amount: 0.15 });
+  const ledgerInView = useInView(ledgerRef, { once: true, amount: 0.15 });
 
-  const highlightClasses =
-    'font-bold tracking-[-0.03em] leading-[1.08] text-[#B45309] tabular-nums text-[clamp(2rem,2.6vw,2.75rem)]';
-
-  const headingClasses =
-    'mt-5 text-[1.0625rem] sm:text-[1.125rem] font-semibold tracking-[-0.01em] leading-snug text-[#1C1917]';
-
-  const descriptionClasses = 'mt-2 text-sm leading-relaxed text-[#78716C]';
+  const headingOffset = isCompact ? 4 : 8;
+  const countryStatementOffset = isCompact ? 5 : 10;
+  const countryNameOffset = isCompact ? 3 : 4;
+  const achievementOffset = isCompact ? 4 : 7;
 
   return (
     <section
-      ref={sectionRef}
+      id="global-impact-ledger"
       aria-labelledby="agency-impact-heading"
-      className="bg-[#F5F1E8] border-y border-[#E6DFD1] py-12 sm:py-16 lg:py-20"
+      className="bg-[#F5F1E8] border-b border-[#DED4C4] py-14 sm:py-20 lg:py-24 overflow-x-clip"
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-8">
-        <h2 id="agency-impact-heading" className="sr-only">
-          Our Impact and Global Reach
-        </h2>
+        {/* =====================================================================
+            LAYER 01 — EDITORIAL INTRODUCTION
+           ===================================================================== */}
+        <div ref={introRef} className="max-w-4xl">
+          <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#B45309]">
+            OUR REACH. OUR IMPACT.
+          </p>
+          <motion.h2
+            id="agency-impact-heading"
+            initial={reduceMotion ? false : { y: headingOffset }}
+            animate={
+              reduceMotion || introInView ? { y: 0 } : { y: headingOffset }
+            }
+            transition={{
+              duration: reduceMotion ? 0 : isCompact ? 0.45 : 0.6,
+              ease: EASE,
+            }}
+            className="mt-3.5 sm:mt-4 font-bold tracking-[-0.03em] leading-[1.06] text-[clamp(2.125rem,4.4vw,4.375rem)]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            <span className="block text-[#292524]">Rooted locally.</span>
+            <span className="block text-[#B45309]">Reaching globally.</span>
+          </motion.h2>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[34fr_22fr_22fr_22fr] gap-4 sm:gap-5 lg:gap-6">
-          {/* Card 1 — International Presence (34%) */}
-          <motion.article className={cardBaseClasses} {...cardMotion(0)}>
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px] bg-[#B45309]/20 overflow-hidden"
-            >
-              <div className="h-full w-full bg-[#B45309] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 motion-reduce:transition-none" />
-            </div>
-
+        {/* =====================================================================
+            LAYER 02 — INTERNATIONAL REACH (5:7 ASYMMETRIC EDITORIAL GRID)
+           ===================================================================== */}
+        <div
+          ref={reachRef}
+          className="mt-10 sm:mt-14 lg:mt-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 lg:gap-12 items-end"
+        >
+          {/* Oversized 03 Countries Statement */}
+          <motion.div
+            initial={reduceMotion ? false : { y: countryStatementOffset }}
+            animate={
+              reduceMotion || reachInView
+                ? { y: 0 }
+                : { y: countryStatementOffset }
+            }
+            transition={{
+              duration: reduceMotion ? 0 : isCompact ? 0.48 : 0.65,
+              ease: EASE,
+            }}
+            className="md:col-span-5"
+          >
             <p
-              className={highlightClasses}
+              className="flex flex-wrap items-baseline gap-x-3 sm:gap-x-4 gap-y-1"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              3 Countries
-            </p>
-
-            <h3 className={headingClasses}>Trusted Beyond Borders</h3>
-
-            <motion.p
-              className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm leading-relaxed text-[#78716C]"
-              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-              animate={
-                reduceMotion || isInView
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 0, y: 6 }
-              }
-              transition={{ duration: 0.55, delay: 0.2, ease: EASE }}
-            >
-              {COUNTRIES.map((country, idx) => (
-                <React.Fragment key={country.code}>
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#57534E]">
-                    <CountryFlag code={country.code} />
-                    <span>{country.name}</span>
-                  </span>
-                  {idx < COUNTRIES.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className="text-[#B45309]/50 select-none"
-                    >
-                      ·
-                    </span>
-                  )}
-                </React.Fragment>
-              ))}
-            </motion.p>
-          </motion.article>
-
-          {/* Card 2 — Project Achievements (22%) */}
-          <motion.article className={cardBaseClasses} {...cardMotion(1)}>
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px] bg-[#B45309]/20 overflow-hidden"
-            >
-              <div className="h-full w-full bg-[#B45309] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 motion-reduce:transition-none" />
-            </div>
-
-            <p
-              className={highlightClasses}
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              <CountUpMetric
-                target={95}
-                suffix="+"
-                active={isInView}
-                delayMs={120}
-                reduceMotion={reduceMotion}
-              />
-            </p>
-
-            <h3 className={headingClasses}>Projects Successfully Delivered</h3>
-            <p className={descriptionClasses}>
-              Turning ideas into impactful digital solutions.
-            </p>
-          </motion.article>
-
-          {/* Card 3 — Client Trust (22%) */}
-          <motion.article className={cardBaseClasses} {...cardMotion(2)}>
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px] bg-[#B45309]/20 overflow-hidden"
-            >
-              <div className="h-full w-full bg-[#B45309] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 motion-reduce:transition-none" />
-            </div>
-
-            <p
-              className={highlightClasses}
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              <CountUpMetric
-                target={80}
-                suffix="+"
-                active={isInView}
-                delayMs={200}
-                reduceMotion={reduceMotion}
-              />
-            </p>
-
-            <h3 className={headingClasses}>Trusted Clients</h3>
-            <p className={descriptionClasses}>
-              Building lasting relationships through excellence.
-            </p>
-          </motion.article>
-
-          {/* Card 4 — Company Capabilities (22%) */}
-          <motion.article className={cardBaseClasses} {...cardMotion(3)}>
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px] bg-[#B45309]/20 overflow-hidden"
-            >
-              <div className="h-full w-full bg-[#B45309] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 motion-reduce:transition-none" />
-            </div>
-
-            <p
-              className={highlightClasses}
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              <motion.span
-                className="inline-block"
-                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={
-                  reduceMotion || isInView
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 8 }
-                }
-                transition={{ duration: 0.55, delay: 0.28, ease: EASE }}
+              <span className="sr-only">3 countries</span>
+              <span
+                aria-hidden="true"
+                className="font-bold tracking-[-0.04em] leading-[0.88] text-[#B45309] tabular-nums text-[clamp(5rem,10vw,9.5rem)]"
               >
-                360°
-              </motion.span>
+                03
+              </span>
+              <span
+                aria-hidden="true"
+                className="font-bold tracking-[-0.025em] leading-none text-[#292524] text-[clamp(1.75rem,3vw,2.75rem)]"
+              >
+                Countries
+              </span>
             </p>
+            <p className="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-[#57534E]">
+              Trusted beyond borders.
+            </p>
+          </motion.div>
 
-            <h3 className={headingClasses}>Complete Digital Solutions</h3>
-            <p className={descriptionClasses}>
-              Connecting technology, creativity and business growth.
-            </p>
-          </motion.article>
+          {/* Full Country-Name Directory (Informational List, Zero Icons) */}
+          <div className="md:col-span-7">
+            <ul
+              aria-label="Countries served"
+              className="divide-y divide-[#DED4C4] border-y border-[#DED4C4]"
+            >
+              {COUNTRIES_SERVED.map((country, idx) => (
+                <motion.li
+                  key={country}
+                  initial={reduceMotion ? false : { y: countryNameOffset }}
+                  animate={
+                    reduceMotion || reachInView
+                      ? { y: 0 }
+                      : { y: countryNameOffset }
+                  }
+                  transition={{
+                    duration: reduceMotion ? 0 : isCompact ? 0.35 : 0.4,
+                    delay: reduceMotion || isCompact ? 0 : idx * 0.07,
+                    ease: EASE,
+                  }}
+                  className="py-4 sm:py-5 font-semibold tracking-[-0.02em] leading-snug text-[#292524] text-[clamp(1.25rem,2.3vw,2.125rem)]"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {country}
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* =====================================================================
+            LAYER 03 — OPEN THREE-METRIC ACHIEVEMENT LEDGER
+           ===================================================================== */}
+        <div ref={ledgerRef} className="mt-12 sm:mt-16 lg:mt-20">
+          <motion.div
+            aria-hidden="true"
+            initial={reduceMotion ? false : { scaleX: 0 }}
+            animate={
+              reduceMotion || ledgerInView ? { scaleX: 1 } : { scaleX: 0 }
+            }
+            transition={{
+              duration: reduceMotion ? 0 : 0.65,
+              ease: EASE,
+            }}
+            className="h-px w-full bg-[#DED4C4] origin-left"
+          />
+
+          <div className="pt-9 sm:pt-12 grid grid-cols-1 md:grid-cols-3 gap-y-8 md:gap-x-10 lg:gap-x-14">
+            {ACHIEVEMENT_LEDGER.map((item, idx) => (
+              <div key={item.id} className="min-w-0">
+                <motion.p
+                  initial={reduceMotion ? false : { y: achievementOffset }}
+                  animate={
+                    reduceMotion || ledgerInView
+                      ? { y: 0 }
+                      : { y: achievementOffset }
+                  }
+                  transition={{
+                    duration: reduceMotion ? 0 : isCompact ? 0.45 : 0.55,
+                    delay: reduceMotion ? 0 : idx * (isCompact ? 0.04 : 0.08),
+                    ease: EASE,
+                  }}
+                  className="font-bold tracking-[-0.035em] leading-[1.0] text-[#B45309] tabular-nums text-[clamp(2.75rem,5.5vw,5.25rem)]"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  <span className="sr-only">{item.accessibleValue}</span>
+                  <span aria-hidden="true">{item.value}</span>
+                </motion.p>
+
+                <h3 className="mt-3 text-[1.0625rem] sm:text-[1.1875rem] font-semibold tracking-[-0.01em] leading-snug text-[#292524]">
+                  {item.label}
+                </h3>
+
+                <p className="mt-1.5 text-sm sm:text-[0.9375rem] leading-relaxed text-[#57534E]">
+                  {item.supportingLine}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
