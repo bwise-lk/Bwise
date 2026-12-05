@@ -15,6 +15,7 @@ import {
   getServiceBySlug,
 } from '../data/servicesData';
 import { getServiceShowcaseContent } from '../data/serviceShowcaseContent';
+import { getServiceVisual } from '../data/serviceVisuals';
 import { ServiceIcon } from '../components/hive/HoneycombGrid3D';
 import { BwiseBeeCharacter } from '../components/hive/BwiseBeeCharacter';
 import { HiveCornerDecorations } from '../components/layout/HiveCornerDecorations';
@@ -22,21 +23,7 @@ import { Reveal, StaggerGroup, StaggerItem } from '../components/motion/ScrollRe
 import { EditorialServiceShowcase } from '../components/services/EditorialServiceShowcase';
 import { useConsultationModal } from '../context/ConsultationModalContext';
 
-const SERVICE_VISUAL_MAP: Record<string, string> = {
-  'web-development': '/assets/pages/services/software-solutions/web-development.webp',
-  'mobile-app-development': '/assets/pages/services/software-solutions/mobile-app-development.webp',
-  'ui-ux-design': '/assets/pages/services/software-solutions/ui-ux-design.webp',
-  'application-testing': '/assets/pages/services/software-solutions/application-testing.webp',
-  'search-engine-optimisation': '/assets/pages/services/software-solutions/search-engine-optimisation.webp',
-  'generative-engine-optimisation': '/assets/pages/services/software-solutions/generative-engine-optimisation.webp',
-  'artificial-intelligence-optimization': '/assets/pages/services/software-solutions/artificial-intelligence-optimization.webp',
-  'social-media-advertising': '/assets/pages/services/social-media-marketing/social-media-advertising.webp',
-  'social-media-management': '/assets/pages/services/social-media-marketing/social-media-management.webp',
-  'content-marketing': '/assets/pages/services/social-media-marketing/content-marketing.webp',
-  'brand-management': '/assets/pages/services/digital-strategy-ideas/brand-management.webp',
-  'unique-logo-design': '/assets/pages/services/digital-strategy-ideas/unique-logo-design.webp',
-  'digital-analytics': '/assets/pages/services/digital-strategy-ideas/digital-analytics.webp',
-};
+const SERVICES_FALLBACK_IMAGE = '/assets/pages/careers/hive-studio-hero.jpg';
 
 const getScrollBehavior = (): ScrollBehavior =>
   typeof window !== 'undefined' &&
@@ -310,6 +297,7 @@ export const ServicesPage: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
         {subServices.map((service, index) => {
           const showcase = getServiceShowcaseContent(service.slug);
+          const visual = getServiceVisual(service.slug);
           const deliverables = showcase?.deliverables ?? [
             service.detail.problemsSolved[0]?.title || service.title,
             service.detail.problemsSolved[1]?.title || service.category,
@@ -326,10 +314,10 @@ export const ServicesPage: React.FC = () => {
               tagline={showcase?.tagline ?? service.tagline}
               description={showcase?.description ?? service.detail.overviewDescription}
               deliverables={deliverables}
-              imageSrc={SERVICE_VISUAL_MAP[service.slug] || '/assets/pages/careers/hive-studio-hero.jpg'}
-              imageAlt={showcase?.imageAlt ?? service.title}
+              imageSrc={visual?.imagePath ?? SERVICES_FALLBACK_IMAGE}
+              imageAlt={visual?.imageAlt ?? showcase?.imageAlt ?? service.title}
               imagePosition={index % 2 === 0 ? 'right' : 'left'}
-              imageObjectPosition={showcase?.imageObjectPosition}
+              imageObjectPosition={visual?.imageObjectPosition ?? showcase?.imageObjectPosition}
               showDivider={index < subServices.length - 1}
               isTargeted={queryService === service.slug || hashSlug === service.slug}
               primaryCtaLabel="Discuss Your Project"
