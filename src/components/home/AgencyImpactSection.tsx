@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { EASE } from '../motion/ScrollReveal';
+import { assetUrl } from '../../utils/assets';
+
+interface CountryItem {
+  readonly name: string;
+  readonly countryCode: 'LK' | 'GB' | 'AE';
+  readonly flagPath: string;
+  readonly flagWidth: number;
+  readonly flagHeight: number;
+}
 
 interface AchievementEntry {
   readonly id: string;
@@ -10,10 +19,28 @@ interface AchievementEntry {
   readonly supportingLine: string;
 }
 
-const COUNTRIES_SERVED: readonly string[] = [
-  'Sri Lanka',
-  'United Kingdom',
-  'United Arab Emirates',
+const COUNTRIES_SERVED: readonly CountryItem[] = [
+  {
+    name: 'Sri Lanka',
+    countryCode: 'LK',
+    flagPath: '/assets/flags/lk.svg',
+    flagWidth: 48,
+    flagHeight: 24,
+  },
+  {
+    name: 'United Kingdom',
+    countryCode: 'GB',
+    flagPath: '/assets/flags/gb.svg',
+    flagWidth: 48,
+    flagHeight: 24,
+  },
+  {
+    name: 'United Arab Emirates',
+    countryCode: 'AE',
+    flagPath: '/assets/flags/ae.svg',
+    flagWidth: 48,
+    flagHeight: 24,
+  },
 ];
 
 const ACHIEVEMENT_LEDGER: readonly AchievementEntry[] = [
@@ -152,7 +179,7 @@ export const AgencyImpactSection: React.FC = () => {
             </p>
           </motion.div>
 
-          {/* Full Country-Name Directory (Informational List, Zero Icons) */}
+          {/* Full Country-Name Directory (Informational List with Official Flags) */}
           <div className="md:col-span-7">
             <ul
               aria-label="Countries served"
@@ -160,7 +187,7 @@ export const AgencyImpactSection: React.FC = () => {
             >
               {COUNTRIES_SERVED.map((country, idx) => (
                 <motion.li
-                  key={country}
+                  key={country.countryCode}
                   initial={reduceMotion ? false : { y: countryNameOffset }}
                   animate={
                     reduceMotion || reachInView
@@ -172,10 +199,18 @@ export const AgencyImpactSection: React.FC = () => {
                     delay: reduceMotion || isCompact ? 0 : idx * 0.07,
                     ease: EASE,
                   }}
-                  className="py-4 sm:py-5 font-semibold tracking-[-0.02em] leading-snug text-[#292524] text-[clamp(1.25rem,2.3vw,2.125rem)]"
+                  className="py-4 sm:py-5 flex items-center gap-3 md:gap-4 font-semibold tracking-[-0.02em] leading-snug text-[#292524] text-[clamp(1.25rem,2.3vw,2.125rem)]"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  {country}
+                  <img
+                    src={assetUrl(country.flagPath)}
+                    alt=""
+                    width={country.flagWidth}
+                    height={country.flagHeight}
+                    decoding="async"
+                    className="w-8 md:w-10 lg:w-12 h-auto shrink-0 rounded-[2px] object-contain"
+                  />
+                  <span>{country.name}</span>
                 </motion.li>
               ))}
             </ul>
