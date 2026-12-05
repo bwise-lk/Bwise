@@ -47,6 +47,10 @@ export const CapabilityIndexSection: React.FC = () => {
   const activeEntryId =
     activeEntryByDivision[activeDivision.slug] ?? activeDivision.entries[0].id;
 
+  const activeEntry =
+    activeDivision.entries.find((entry) => entry.id === activeEntryId) ??
+    activeDivision.entries[0];
+
   const clearHoverTimer = useCallback(() => {
     if (hoverTimerRef.current !== null) {
       window.clearTimeout(hoverTimerRef.current);
@@ -307,15 +311,15 @@ export const CapabilityIndexSection: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Dedicated Rectangular Division Photograph (Separate from Text) */}
+                    {/* Dedicated Rectangular Service Photograph (Separate from Text) */}
                     <div className="w-full xl:w-[40%] xl:max-w-[360px] shrink-0 flex flex-col justify-end">
                       <div className="aspect-[5/3] w-full overflow-hidden rounded-[3px] border border-[#3B332E] bg-[#1C1815]">
                         <motion.img
-                          key={activeDivision.slug}
-                          src={assetUrl(activeDivision.imagePath)}
-                          alt={activeDivision.imageAlt}
-                          width={activeDivision.imageWidth}
-                          height={activeDivision.imageHeight}
+                          key={entry.visual.slug}
+                          src={assetUrl(entry.visual.imagePath)}
+                          alt={entry.visual.imageAlt}
+                          width={entry.visual.width}
+                          height={entry.visual.height}
                           loading="lazy"
                           decoding="async"
                           initial={reducedMotion ? false : { opacity: 0.72 }}
@@ -326,7 +330,9 @@ export const CapabilityIndexSection: React.FC = () => {
                               : CAPABILITY_TIMING.photoEntranceSec,
                             ease: CAPABILITY_EASE,
                           }}
-                          className="w-full h-full object-cover object-center"
+                          className={`w-full h-full object-cover ${
+                            entry.visual.imageObjectPosition ?? 'object-center'
+                          }`}
                         />
                       </div>
                     </div>
@@ -368,16 +374,19 @@ export const CapabilityIndexSection: React.FC = () => {
             TABLET & MOBILE: EDITORIAL DISCLOSURE LAYOUT (< 1024px)
            ===================================================================== */}
         <div className="lg:hidden mt-7 space-y-5">
-          {/* Clean Rectangular Division Photograph (Zero Overlays) */}
+          {/* Clean Rectangular Service Photograph (Zero Overlays) */}
           <div className="aspect-[5/3] max-h-[260px] w-full overflow-hidden rounded-[4px] border border-[#DED4C4] bg-[#241F1C]">
             <img
-              src={assetUrl(activeDivision.imagePath)}
-              alt={activeDivision.imageAlt}
-              width={activeDivision.imageWidth}
-              height={activeDivision.imageHeight}
+              key={activeEntry.visual.slug}
+              src={assetUrl(activeEntry.visual.imagePath)}
+              alt={activeEntry.visual.imageAlt}
+              width={activeEntry.visual.width}
+              height={activeEntry.visual.height}
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover object-center"
+              className={`w-full h-full object-cover ${
+                activeEntry.visual.imageObjectPosition ?? 'object-center'
+              }`}
             />
           </div>
 
