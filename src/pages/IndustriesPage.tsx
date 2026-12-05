@@ -6,6 +6,7 @@ import { IndustryClosingSection } from '../components/industries/IndustryClosing
 import { ATLAS_EASE } from '../components/industries/industryMotion';
 import { INDUSTRY_ATLAS_ITEMS } from '../data/industryShowcaseContent';
 import { useConsultationModal } from '../context/ConsultationModalContext';
+import './IndustriesPage.css';
 
 export const IndustriesPage: React.FC = () => {
   const { openConsultationModal } = useConsultationModal();
@@ -14,13 +15,13 @@ export const IndustriesPage: React.FC = () => {
   const [retail, education, healthcare, startups, realEstate, hospitality] = INDUSTRY_ATLAS_ITEMS;
 
   return (
-    <div className="min-h-screen bg-honeycomb-pattern relative overflow-x-clip text-stone-900 pt-28 sm:pt-32 lg:pt-36 pb-20">
+    <div className="industries-atlas-page min-h-screen bg-honeycomb-pattern relative overflow-x-clip text-stone-900 pt-28 sm:pt-32 lg:pt-36 pb-20">
       <HiveCornerDecorations />
 
       {/* =====================================================================
           1. EDITORIAL PAGE INTRODUCTION (INDUSTRY ATLAS)
          ===================================================================== */}
-      <section className="max-w-[1320px] mx-auto px-4 sm:px-8 pb-12 sm:pb-16 relative z-10">
+      <section className="industries-atlas-intro max-w-[1320px] mx-auto px-4 sm:px-8 pb-12 sm:pb-16 relative z-10">
         <motion.div
           className="max-w-4xl"
           initial={prefersReducedMotion ? false : { y: 6 }}
@@ -32,14 +33,14 @@ export const IndustriesPage: React.FC = () => {
           </p>
 
           <h1
-            className="mt-4 font-bold tracking-[-0.03em] leading-[1.04] text-[#1C1917] text-[clamp(2.25rem,4.8vw,4.25rem)]"
+            className="industries-atlas-heading mt-4 font-bold tracking-[-0.03em] leading-[1.04] text-[#1C1917] text-[clamp(2.25rem,4.8vw,4.25rem)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             <span className="block">Different industries.</span>
             <span className="block">One ambition: growth.</span>
           </h1>
 
-          <p className="mt-5 text-base sm:text-lg lg:text-xl leading-relaxed text-[#57534E] max-w-2xl">
+          <p className="industries-atlas-description mt-5 text-base sm:text-lg lg:text-xl leading-relaxed text-[#57534E] max-w-2xl">
             From Sri Lanka to global markets, we build digital solutions shaped around your industry.
           </p>
         </motion.div>
@@ -65,7 +66,7 @@ export const IndustriesPage: React.FC = () => {
               item={education}
               aspectClassName="aspect-[5/4]"
               columnVariant="narrow"
-              className="lg:col-span-5 lg:mt-14"
+              className="lg:col-span-5 lg:mt-14 industries-atlas-edu-offset"
               onDiscussProject={openConsultationModal}
             />
           </div>
