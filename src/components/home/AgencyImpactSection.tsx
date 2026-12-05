@@ -2,14 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { EASE } from '../motion/ScrollReveal';
 import { assetUrl } from '../../utils/assets';
-
-interface CountryItem {
-  readonly name: string;
-  readonly countryCode: 'LK' | 'GB' | 'AE';
-  readonly flagPath: string;
-  readonly flagWidth: number;
-  readonly flagHeight: number;
-}
+import { COUNTRIES_SERVED } from '../../data/countriesServed';
 
 interface AchievementEntry {
   readonly id: string;
@@ -18,30 +11,6 @@ interface AchievementEntry {
   readonly label: string;
   readonly supportingLine: string;
 }
-
-const COUNTRIES_SERVED: readonly CountryItem[] = [
-  {
-    name: 'Sri Lanka',
-    countryCode: 'LK',
-    flagPath: '/assets/flags/lk.svg',
-    flagWidth: 48,
-    flagHeight: 24,
-  },
-  {
-    name: 'United Kingdom',
-    countryCode: 'GB',
-    flagPath: '/assets/flags/gb.svg',
-    flagWidth: 48,
-    flagHeight: 24,
-  },
-  {
-    name: 'United Arab Emirates',
-    countryCode: 'AE',
-    flagPath: '/assets/flags/ae.svg',
-    flagWidth: 48,
-    flagHeight: 24,
-  },
-];
 
 const ACHIEVEMENT_LEDGER: readonly AchievementEntry[] = [
   {

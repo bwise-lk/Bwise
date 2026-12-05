@@ -155,12 +155,8 @@ export const EditorialServiceShowcase: React.FC<EditorialServiceShowcaseProps> =
                 initial={immediate ? false : 'hidden'}
                 animate={animateState}
                 variants={variants.deliverables[idx]}
-                className="flex items-center gap-3.5 text-sm sm:text-[0.9375rem] font-medium text-[#1C1917]"
+                className="text-sm sm:text-[0.9375rem] font-medium text-[#1C1917]"
               >
-                <span
-                  aria-hidden="true"
-                  className="h-[1.5px] w-4 shrink-0 bg-[#B45309]"
-                />
                 <span>{item}</span>
               </motion.li>
             ))}
