@@ -246,10 +246,6 @@ export const IndustryAtlasFeature: React.FC<IndustryAtlasFeatureProps> = ({
                 key={`${item.id}-${cap.capability}`}
                 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-base leading-relaxed text-[#1C1917]"
               >
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-[1.5px] w-3.5 shrink-0 bg-[#B45309] align-middle -translate-y-0.5"
-                />
                 <span className="font-medium text-[#1C1917]">{cap.capability}</span>
                 {cap.service && (
                   <>
