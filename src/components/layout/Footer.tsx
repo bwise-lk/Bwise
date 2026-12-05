@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Globe, Mail, MapPin } from 'lucide-react';
+import { ArrowUpRight, Globe, Mail, MapPin, Phone } from 'lucide-react';
 import { BwiseLogo } from './BwiseLogo';
 import { StaggerGroup, StaggerItem } from '../motion/ScrollReveal';
 import { getServicesByCategory } from '../../data/servicesData';
+import { assetUrl } from '../../utils/assets';
+import { COUNTRIES_SERVED } from '../../data/countriesServed';
 
 const SOCIAL_LINKS = [
   {
@@ -68,9 +70,40 @@ export const Footer: React.FC = () => {
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+                <a
+                  href="tel:+94752434172"
+                  className="hover:text-amber-300 transition focus:outline-none focus-visible:outline-2 focus-visible:outline-amber-400 rounded-sm"
+                >
+                  +94 75 243 4172
+                </a>
+              </div>
+              <div className="flex items-center gap-2.5">
                 <Globe className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>bwise.lk · Serving Sri Lanka &amp; Global Clients</span>
               </div>
+            </div>
+
+            {/* Global Presence */}
+            <div className="pt-2 space-y-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                Global Presence
+              </h3>
+              <ul className="space-y-2 text-xs text-stone-300">
+                {COUNTRIES_SERVED.map((country) => (
+                  <li key={country.countryCode} className="flex items-center gap-2.5">
+                    <img
+                      src={assetUrl(country.flagPath)}
+                      alt=""
+                      width={country.flagWidth}
+                      height={country.flagHeight}
+                      decoding="async"
+                      className="w-6 lg:w-7 h-auto shrink-0 rounded-[2px] object-contain"
+                    />
+                    <span>{country.name}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {/* Official Social Media Links */}
@@ -176,7 +209,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Copyright Strip */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-          <p>© {new Date().getFullYear()} BWise (bwise.lk) · Jaffna, Sri Lanka. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Bwise (bwise.lk) · Jaffna, Sri Lanka. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a
               href="https://www.linkedin.com/company/bwiselk/"
