@@ -1,0 +1,104 @@
+/*
+ * Scoped layout styles for the 5-image Jaffna Heritage Mosaic (`AboutHeritageCollage.tsx`).
+ * Uses pure CSS Grid + percentage-height circular inset with zero JavaScript resize listeners.
+ */
+
+.about-heritage-mosaic {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #faf8f5;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(222, 212, 196, 0.75);
+}
+
+.about-heritage-rows {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+}
+
+.about-heritage-row-top,
+.about-heritage-row-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+}
+
+.about-heritage-cell {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  background-color: #1c1917;
+}
+
+.about-heritage-centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 54%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 4px solid #faf8f5;
+  overflow: hidden;
+  background-color: #1c1917;
+  z-index: 2;
+}
+
+/* Tablet (`>= 640px` and `< 1024px`) */
+@media (min-width: 640px) {
+  .about-heritage-mosaic {
+    aspect-ratio: 16 / 10;
+  }
+
+  .about-heritage-rows {
+    gap: 5px;
+  }
+
+  .about-heritage-row-top {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    gap: 5px;
+  }
+
+  .about-heritage-row-bottom {
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    gap: 5px;
+  }
+
+  .about-heritage-centre {
+    height: 60%;
+    border-width: 5px;
+  }
+}
+
+/* Desktop (`>= 1024px`) */
+@media (min-width: 1024px) {
+  .about-heritage-mosaic {
+    aspect-ratio: 2 / 1;
+  }
+
+  .about-heritage-rows {
+    gap: 7px;
+  }
+
+  .about-heritage-row-top {
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    gap: 7px;
+  }
+
+  .about-heritage-row-bottom {
+    grid-template-columns: minmax(0, 59fr) minmax(0, 41fr);
+    gap: 7px;
+  }
+
+  .about-heritage-centre {
+    height: 66%;
+    border-width: 6px;
+  }
+}

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { AboutClosingSection } from '../components/about/AboutClosingSection';
 import { AboutGlobalReachSection } from '../components/about/AboutGlobalReachSection';
+import { AboutHeritageCollage } from '../components/about/AboutHeritageCollage';
 import { AboutPhilosophySection } from '../components/about/AboutPhilosophySection';
 import { AboutStorySection } from '../components/about/AboutStorySection';
 import { AboutWorkingCultureSection } from '../components/about/AboutWorkingCultureSection';
@@ -16,7 +17,7 @@ import {
 } from '../components/about/aboutMotion';
 import { HiveCornerDecorations } from '../components/layout/HiveCornerDecorations';
 import { useConsultationModal } from '../context/ConsultationModalContext';
-import { assetUrl } from '../utils/assets';
+import './AboutPage.css';
 
 const ABOUT_PAGE_TITLE = 'About Bwise | Software Development & Digital Marketing Agency in Jaffna';
 const ABOUT_PAGE_DESCRIPTION =
@@ -89,7 +90,7 @@ export const AboutPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-honeycomb-pattern relative overflow-x-clip pt-28 sm:pt-32 lg:pt-36 pb-20">
+    <div className="about-hero-page min-h-screen bg-honeycomb-pattern relative overflow-x-clip pt-28 sm:pt-32 lg:pt-36 pb-20">
       <HiveCornerDecorations
         className="hidden 2xl:block"
         leftClassName="top-6 2xl:-left-44"
@@ -107,7 +108,7 @@ export const AboutPage: React.FC = () => {
           </p>
 
           <h1
-            className="mt-4 sm:mt-5 font-bold tracking-[-0.03em] leading-[1.03] sm:leading-[1.02] text-[clamp(2.375rem,6.5vw,6.25rem)]"
+            className="about-hero-heading mt-4 sm:mt-5 font-bold tracking-[-0.03em] leading-[1.03] sm:leading-[1.02] text-[clamp(2.375rem,6.5vw,6.25rem)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             <span className="block text-[#292524]">Rooted in Jaffna.</span>
@@ -126,16 +127,16 @@ export const AboutPage: React.FC = () => {
             initial={isImmediate ? 'visible' : 'hidden'}
             animate="visible"
           >
-            <p className="mt-6 sm:mt-7 text-base sm:text-lg lg:text-[1.25rem] leading-relaxed text-[#57534E] max-w-2xl">
+            <p className="about-hero-description mt-6 sm:mt-7 text-base sm:text-lg lg:text-[1.25rem] leading-relaxed text-[#57534E] max-w-2xl">
               We bring technology, creativity and strategy together to help businesses grow in a connected world.
             </p>
 
-            <p className="mt-3.5 text-sm sm:text-base font-medium text-[#292524]">
+            <p className="about-hero-location mt-3.5 text-sm sm:text-base font-medium text-[#292524]">
               Based in Jaffna, Sri Lanka. Working locally and globally.
             </p>
           </motion.div>
 
-          <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div className="about-hero-ctas mt-8 sm:mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
             <button
               type="button"
               onClick={openConsultationModal}
@@ -161,27 +162,13 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Panoramic Editorial Photograph (Jaffna Roots — Camera-like Settling) */}
-        <div
-          ref={heroPhotoRef}
-          className="mt-10 sm:mt-14 overflow-hidden rounded-[4px] border border-[#DED4C4]/70 bg-[#1C1917]"
-        >
-          <div className="aspect-[16/10] md:aspect-[21/9] w-full overflow-hidden">
-            <motion.div
-              className="h-full w-full"
-              variants={panoramicVariants}
-              initial={isImmediate || !isDesktop ? 'visible' : 'hidden'}
-              animate={isImmediate || !isDesktop || heroPhotoInView ? 'visible' : 'hidden'}
-            >
-              <img
-                src={assetUrl('/assets/pages/about/story/jaffna-roots.webp')}
-                alt="Colourful fishing boats reflected in calm coastal waters at sunset in Jaffna, Sri Lanka."
-                loading="eager"
-                fetchPriority="high"
-                className="h-full w-full object-cover object-center"
-              />
-            </motion.div>
-          </div>
+        {/* Jaffna Heritage Mosaic — Five-Image Editorial Composition */}
+        <div ref={heroPhotoRef} className="about-hero-photo mt-10 sm:mt-14">
+          <AboutHeritageCollage
+            variants={panoramicVariants}
+            initial={isImmediate || !isDesktop ? 'visible' : 'hidden'}
+            animate={isImmediate || !isDesktop || heroPhotoInView ? 'visible' : 'hidden'}
+          />
         </div>
       </section>
 
